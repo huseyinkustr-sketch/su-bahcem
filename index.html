@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#dff3f1">
+<title>Su Bahçem</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:#dff3f1;color:#17413f;min-height:100vh}
+main{max-width:440px;margin:auto;padding:18px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.3rem}
+h2{font-size:1rem;margin-bottom:10px}
+button{font:inherit;font-weight:600;border:0;border-radius:16px;cursor:pointer;color:inherit;background:#fff;min-height:48px;padding:10px 14px}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4}
+#flower{display:block;width:min(66vw,260px);margin:4px auto}
+#plant,#head{transition:transform .8s ease}
+#plant{transform-origin:100px 182px}
+#head{transform-origin:100px 102px}
+#total{text-align:center;font-size:2rem;font-weight:800}
+#left{text-align:center;opacity:.8}
+.bar{height:12px;background:#fff;border-radius:9px;overflow:hidden;margin:12px 0}
+#fill{height:100%;width:0;background:#1c8f8a;transition:width .6s}
+#msg{text-align:center;font-size:1.08rem;line-height:1.45;min-height:3em;margin:12px 0}
+.add{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.add button{background:#14706c;color:#fff;min-height:68px}
+#undo{width:100%;margin-top:10px;background:transparent}
+section{background:#fff;border-radius:20px;padding:16px;margin-top:14px}
+#week{display:flex;gap:8px}
+#week div{flex:1;text-align:center;font-size:.8rem}
+#week i{display:flex;align-items:flex-end;height:80px;background:#e9f5f4;border-radius:8px;overflow:hidden;margin-bottom:5px}
+#week b{display:block;width:100%;background:#6fc3bd}
+#week b.ok{background:#e8699a}
+#garden{font-size:1.6rem;line-height:1.5;word-break:break-word}
+dialog{border:0;border-radius:22px;padding:20px;width:min(92vw,400px);margin:auto;color:inherit;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#0b3331aa}
+label{display:block;margin:12px 0;font-weight:600}
+input{display:block;width:100%;font:inherit;padding:11px;margin-top:5px;border:1px solid #9cc;border-radius:12px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.small{font-size:.86rem;line-height:1.45;margin:10px 0}
+.full{width:100%;background:#e0f1ef;margin-top:6px}
+.save{background:#14706c;color:#fff}
+.conf{position:fixed;top:-40px;font-size:1.6rem;pointer-events:none;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(500deg)}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}#plant,#head,#fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="hello"></h1>
+    <button id="open" aria-label="Ayarlar">⚙️</button>
+  </header>
+
+  <svg id="flower" viewBox="0 0 200 240" role="img" aria-label="Su içtikçe büyüyen çiçek">
+    <g id="plant">
+      <path d="M100 185V100" stroke="#3f9a5c" stroke-width="7" stroke-linecap="round"/>
+      <path d="M100 158q-32-4-36-26q30 0 36 26M100 146q30-4 34-24q-28 0-34 24" fill="#57b574"/>
+      <g id="head">
+        <g id="petals" fill="#f08bb2"></g>
+        <circle cx="100" cy="80" r="21" fill="#ffd45e"/>
+        <circle cx="93" cy="77" r="2.6"/><circle cx="107" cy="77" r="2.6"/>
+        <path id="mouth" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </g>
+    <path d="M62 180h76l-10 50H72z" fill="#d9825b"/>
+    <rect x="57" y="174" width="86" height="14" rx="5" fill="#c56f49"/>
+  </svg>
+
+  <div id="total"></div>
+  <div id="left"></div>
+  <div class="bar"><div id="fill"></div></div>
+  <p id="msg" aria-live="polite"></p>
+
+  <div class="add">
+    <button data-ml="200">🥛<br>200 ml</button>
+    <button data-ml="330">🥤<br>330 ml</button>
+    <button data-ml="500">🍶<br>500 ml</button>
+  </div>
+  <button id="undo">↩️ Son eklemeyi geri al</button>
+
+  <section><h2 id="streak"></h2><div id="week"></div></section>
+  <section><h2 id="gtitle"></h2><div id="garden"></div></section>
+  <section><h2>💡 Biliyor muydun?</h2><p id="fact"></p></section>
+</main>
+
+<dialog id="dlg">
+  <form id="form">
+    <h2>Su Bahçem 🌸</h2>
+    <label>Adın<input id="name" maxlength="30" required></label>
+    <label>Günlük hedef (ml)<input id="goal" type="number" min="1000" max="3500" step="100" required></label>
+    <p class="small">Böbrek ya da kalp rahatsızlığın varsa veya sıvı kısıtlaman varsa hedefini doktoruna sor.</p>
+    <button class="full save">Kaydet</button>
+    <hr style="margin:18px 0;border:0;border-top:1px solid #cde">
+    <h2>⏰ Hatırlatma</h2>
+    <div class="row">
+      <label>İlk saat<input id="from" type="number" min="0" max="23" required></label>
+      <label>Son saat<input id="to" type="number" min="0" max="23" required></label>
+      <label>Kaç saatte<input id="every" type="number" min="1" max="8" required></label>
+    </div>
+    <button type="button" id="ics" class="full">📅 Takvim dosyasını indir</button>
+    <p class="small">İnen dosyayı Takvim uygulamasıyla aç ve yalnızca bir kez ekle. Açılmazsa Saat uygulamasında her gün tekrar eden alarmlar kurabilirsin.</p>
+  </form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "su-bahcem";
+let s = {name:"", goal:2000, from:10, to:20, every:2, days:{}};
+try { s = Object.assign(s, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e) {} }
+
+const pad = n => String(n).padStart(2,"0");
+const key = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const ago = n => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-n); return d; };
+const sum = k => s.days[k] ? s.days[k].d.reduce((a,b)=>a+b,0) : 0;
+const met = k => !!s.days[k] && sum(k) >= s.days[k].g;
+
+const FLOWERS = ["🌸","🌷","🌻","🌼","🌹","🌺","🪻"];
+const FACTS = [
+  "Yetişkin vücudunun yarısından fazlası sudur.",
+  "Hafif susuzluk bile dikkatini ve ruh halini etkileyebilir.",
+  "Su, terleme yoluyla vücut ısını dengelemene yardım eder.",
+  "Su, eklemlerinin kayganlığını korumasına yardım eder.",
+  "Yeterli su içmek kabızlığı önlemeye yardımcı olur.",
+  "Böbreklerin atıkları vücuttan uzaklaştırmak için suya ihtiyaç duyar.",
+  "Çorba, meyve ve sebzeler de günlük sıvına katkı sağlar."
+];
+// Mesajları buradan değiştirebilir, aranızdaki esprileri ekleyebilirsin:
+const MSG = {
+  zero:["İlk bardak benden, içmesi senden 🌱","Bugünün ilk yudumunu bekliyorum 💧"],
+  behind:["Bir yudum bana, bir yudum sana 🥺","Küçük bir mola ver, suyuna bir dilim limon at 🍋","Boynum büküldü, bir bardakla toparlarım 🌿"],
+  start:["Güzel başladın, köklerim kıpırdadı 🌱","Afiyet olsun! Suyuna biraz nane de yakışır 🌿"],
+  half:["Yarısı tamam, sana gülümsüyorum 🌼","Harika gidiyorsun, böyle devam 💙"],
+  near:["Çok az kaldı, açmak üzereyim 🌷","Son bir gayret, bahçe seni bekliyor ✨"],
+  done:["Bugünün su şampiyonu sensin! 🎉","Hedef tamam, bahçene yeni bir çiçek geldi 🌸"],
+  over:["Bugünlük harikasın, artık zorlamana gerek yok 😊"]
+};
+
+function mood(total, goal, hour){
+  const p = total/goal;
+  if (p >= 1.4) return "over";
+  if (p >= 1) return "done";
+  if (!total) return hour >= 13 ? "behind" : "zero";
+  if (p < Math.min(1, Math.max(0,(hour-9)/12)) - .2) return "behind";
+  return p >= .8 ? "near" : p >= .5 ? "half" : "start";
+}
+
+function render(){
+  const now = new Date(), k = key(now), total = sum(k), goal = s.goal;
+  const p = Math.min(1, total/goal), m = mood(total, goal, now.getHours());
+  const n = s.days[k] ? s.days[k].d.length : 0, sad = m === "behind";
+
+  $("hello").textContent = "Merhaba" + (s.name ? " " + s.name : "") + " 👋";
+  $("total").textContent = total + " / " + goal + " ml";
+  $("left").textContent = total >= goal ? "Hedef tamam!" : (goal-total) + " ml kaldı";
+  $("fill").style.width = p*100 + "%";
+  $("msg").textContent = MSG[m][n % MSG[m].length];
+  $("undo").disabled = !n;
+
+  $("plant").style.transform = "scale(" + (.55+.45*p) + ") rotate(" + (sad?7:0) + "deg)";
+  $("head").style.transform = "rotate(" + (sad?38:0) + "deg)";
+  $("mouth").setAttribute("d", sad ? "M93 91q7-6 14 0" : "M92 86q8 9 16 0");
+
+  let streak = 0, i = met(k) ? 0 : 1;
+  while (met(key(ago(i)))) { streak++; i++; }
+  $("streak").textContent = streak ? "🔥 " + streak + " gündür hedeftesin!" : "📊 Son 7 gün";
+
+  $("week").replaceChildren();
+  for (let j=6; j>=0; j--){
+    const d = ago(j), dk = key(d), box = document.createElement("div");
+    const tube = document.createElement("i"), b = document.createElement("b");
+    b.style.height = Math.min(100, sum(dk)/(s.days[dk]?s.days[dk].g:goal)*100) + "%";
+    if (met(dk)) b.className = "ok";
+    tube.append(b);
+    box.append(tube, d.toLocaleDateString("tr-TR",{weekday:"short"}));
+    box.title = sum(dk) + " ml";
+    $("week").append(box);
+  }
+
+  const won = Object.keys(s.days).filter(met).sort();
+  $("gtitle").textContent = "🏡 Bahçen: " + won.length + " çiçek";
+  $("garden").textContent = won.length
+    ? won.map(x => FLOWERS[Number(x.slice(8)) % FLOWERS.length]).join(" ")
+    : "🌱";
+  $("fact").textContent = FACTS[(now.getDate()+n) % FACTS.length];
+}
+
+function confetti(){
+  for (let i=0; i<28; i++){
+    const e = document.createElement("span");
+    e.className = "conf";
+    e.textContent = ["🎉","🌸","💧","✨"][i%4];
+    e.style.left = Math.random()*95 + "vw";
+    e.style.animationDelay = Math.random() + "s";
+    document.body.append(e);
+    setTimeout(() => e.remove(), 4200);
+  }
+}
+
+document.querySelectorAll("[data-ml]").forEach(b => b.onclick = () => {
+  const k = key(new Date()), before = met(k);
+  if (!s.days[k]) s.days[k] = {g:s.goal, d:[]};
+  s.days[k].d.push(Number(b.dataset.ml));
+  save(); render();
+  if (navigator.vibrate) navigator.vibrate(30);
+  if (!before && met(k)) confetti();
+});
+$("undo").onclick = () => {
+  const day = s.days[key(new Date())];
+  if (day) { day.d.pop(); save(); render(); }
+};
+
+const FIELDS = ["goal","from","to","every"];
+function openSettings(){
+  $("name").value = s.name;
+  FIELDS.forEach(f => $(f).value = s[f]);
+  $("dlg").showModal();
+}
+function readForm(){
+  s.name = $("name").value.trim();
+  FIELDS.forEach(f => s[f] = Number($(f).value));
+  const day = s.days[key(new Date())];
+  if (day) day.g = s.goal;
+  save(); render();
+}
+$("open").onclick = openSettings;
+$("form").onsubmit = e => { e.preventDefault(); readForm(); $("dlg").close(); };
+
+$("ics").onclick = () => {
+  if (!$("form").reportValidity()) return;
+  readForm();
+  if (s.from > s.to) { alert("İlk saat, son saatten önce olmalı."); return; }
+  const now = new Date(), day = key(now).replace(/-/g,"");
+  const stamp = now.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const out = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Su Bahcem//TR"];
+  for (let h=s.from; h<=s.to; h+=s.every) out.push(
+    "BEGIN:VEVENT","UID:su-"+h+"@subahcem","DTSTAMP:"+stamp,
+    "DTSTART:"+day+"T"+pad(h)+"0000","DURATION:PT5M","RRULE:FREQ=DAILY",
+    "SUMMARY:Çiçeğin susadı 🌱💧","TRANSP:TRANSPARENT",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Su zamanı","TRIGGER:PT0M","END:VALARM",
+    "END:VEVENT");
+  out.push("END:VCALENDAR","");
+  const url = URL.createObjectURL(new Blob([out.join("\r\n")],{type:"text/calendar"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = "su-hatirlatici.ics";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
+
+$("petals").innerHTML = Array.from({length:8},(_,i) =>
+  '<ellipse cx="100" cy="51" rx="13" ry="21" transform="rotate('+i*45+' 100 80)"/>').join("");
+
+render();
+if (!s.name) openSettings();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+setInterval(render, 60000);
+</script>
+</body>
+</html>
